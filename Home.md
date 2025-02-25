@@ -1,3 +1,6 @@
+<img src="https://github.com/PD2-iberIA/despegues/blob/main/img/logo.jpg" alt="Logo iberIA" width="70">
+
+
 # ¡Bienvenido a la wiki del repositorio Despegues!
 
 En esta wiki, encontrarás toda la documentación relacionada con desarrollo del proyecto para la asignatura Proyecto de Datos II.
