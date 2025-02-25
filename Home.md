@@ -12,3 +12,6 @@ En esta wiki, encontrarás toda la documentación relacionada con desarrollo del
 - **[2. Preprocesamiento](https://github.com/PD2-iberIA/despegues/wiki/2.-Preprocesamiento)**: descripción de la decodificación de los mensajes, la anatomía de los mismos, dificultades que nos hemos ido encontrando por el camino y como hemos calculado datos derivados (tiempos de espera).
 - **[3. Visualización](https://github.com/PD2-iberIA/despegues/wiki/3.-Visualización)**: gráficas sobre la distribución de los tiempos de espera y mapas para comprender mejor aspectos acerca de las dinámicas del aeropuerto y las aeronaves.
 
+
+- **[Metodología de trabajo](https://github.com/PD2-iberIA/despegues/wiki/Metodología-de-trabajo)**: issues, convenio de commits, etc.
+
