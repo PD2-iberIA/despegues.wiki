@@ -2,7 +2,7 @@
 
 Hemos creado issues personalizadas adaptadas a las entregas. En concreto, para la Entrega I creamos issues de los tipos *visualization* y *documentation*.
 
-### Convenio commits
+### Convenio commits
 
 A la hora de realizar commits, hemos tratado de adoptar el siguiente convenio para facilitar el trabajo en grupo:
 
