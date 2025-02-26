@@ -13,10 +13,10 @@ Los commits deben contener código que no rompa la compilación ni la funcionali
 En general, los commits deben cumplir las siguientes pautas:
 
 Empezar en imperativo
-No tener punto final
-No superar los 72 caracteres
-No incluir el nombre del fichero que modifican
-Primera palabra capitalizada
-Si es preciso, rellenar la descripción con información adicional
-No poner prefijos del estilo 'ADD, EDIT...'
-Describir el cambio realizado de forma precisa y concisa
+* No tener punto final
+* No superar los 72 caracteres
+* No incluir el nombre del fichero que modifican
+* Primera palabra capitalizada
+* Si es preciso, rellenar la descripción con información adicional
+* No poner prefijos del estilo 'ADD, EDIT...'
+* Describir el cambio realizado de forma precisa y concisa
