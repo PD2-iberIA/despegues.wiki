@@ -1,3 +1,5 @@
+## Entrega I
+
 ### Decodificación
 
 Tras descargar los datos proporcionados en el Campus Virtual, el primer paso fue decodificar la información del dataframe inicial. De las dos columnas que había, tskafka indicaba el tiempo en milisegundos desde la época UNIX, que transformamos a formato estándar datetime para aumentar la legibilidad. La otra columna, message, contenía un mensaje codificado en base64, que pasamos a formato hexadecimal para después decodificarlo en función de los códigos proporcionados en el manual [“The 1090 Megahertz Riddle”](https://mode-s.org/1090mhz/index.html).
@@ -43,3 +45,90 @@ Los mensajes asociados a los Callsigns (un identificador único de vuelo) no mos
 Después, seleccionamos para cada vuelo el momento en el que despegaba y el momento en el que estaba en pista con velocidad cero y los restamos para obtener el tiempo de espera, que posteriormente convertimos a segundos.
 
 Es preciso indicar que las funciones de ciertas librerías fallaron al intentar procesar el gran volumen de datos (> 3 GB). Para solucionarlo, implementamos un procesamiento por particiones, guardando los resultados de forma incremental en archivos Parquet separados, evitando así cargar todo el conjunto de datos en memoria al mismo tiempo. Un pequeño detalle a tener en cuenta es que todas las señales procedentes de una misma aeronave (misma ICAO) se destinaron a la misma partición para que, de este modo, los vuelos (identificados por el Callsign) también estuviesen en la misma. De este modo, no habría errores a la hora de calcular los tiempos de espera.
+
+## Entrega II
+
+### Transición a PySpark
+
+En la primera entrega utilizamos la librería pandas para procesar y limpiar todos los datos. Sin embargo, no era eficiente ya que la cantidad de información era muy elevada y los portátiles no tenían suficiente memoria para ejecutarlo. Además, la propia librería también ponía límites al tamaño de los datos que se pueden pasar como argumento a sus funciones.
+
+La solución a esto fue refactorizar nuestros módulos existentes de procesado de datos a la librería PySpark. Con esto sacamos ventaja del procesamiento distribuido y conseguimos evitar los problemas por el tamaño de los datos. También fue útil a la hora de trabajar en el clúster, ya que toda la ejecución del código era mucho más eficiente al explotar el paralelismo proporcionado por la librería usando los múltiples nodos accesibles en el sistema de Cloudera.
+
+### Lectura y decodificación
+
+Como primera etapa, esta es la encargada de leer los datos crudos (csv), aplicar nuestro decodificador, y guardar los datos en formato parquet. El desafío estaba en que los datos se encuentran en el sistema de datos distribuidos HDFS de Cloudera. En un principio es una gran herramienta, ya que aprovechamos las ventajas de un sistema distribuido y la FDI nos otorgó tres nodos en los que podemos distribuir nuestra carga computacional de manera eficiente, sin embargo, nos costó un tiempo realizar la transición a PySpark (explicado anteriormente).
+
+Tras realizar la transición, ya todo fue mucho más fluido y notamos la gran eficiencia de estas herramientas en comparación a la práctica anterior donde empleamos sistemas no distribuidos sobre entornos locales.
+
+Entonces, quitando las limitaciones de disco y runtime que nos saltaban en determinadas ocasiones, logramos leer, decodificar y guardar los datos en estos simples pasos:
+
+- **Lectura de datos**: se leen archivos .csv codificados en base64 desde rutas por fecha usando Spark con `sep=";"` y `header=True`.
+- **Decodificación de mensajes**: se aplica una UDF `decode_message()` que transforma el mensaje base64 en un diccionario con atributos relevantes.
+- **Transformación a filas**: se convierte la columna `decoded` (tipo dict) en filas tipo Row usando `dict_to_row()`, seleccionando solo las columnas necesarias.
+- **Creación del DataFrame estructurado**: se usa un esquema con todos los campos como `StringType()` para cargar datos evitando errores de tipo.
+- **Limpieza de valores nulos**: se reemplazan `null`, `"None"` y valores ausentes por `"NaN"` con `when()`, `.replace()` y `.na.fill()`.
+- **Conversión de tipos**: se hace `cast` explícito de las columnas necesarias a su tipo correcto (`timestamp`, `int`, `float`, etc.).
+- **Escritura optimizada**: se guarda en formato Parquet con `.repartition(10)`, `.option("dfs.replication", 1)` y `.mode("overwrite")` en una ruta por día.
+- **Ejecución diaria**: se recorre un rango de fechas con un `while`, procesando los datos día por día de forma independiente.
+
+> El tiempo de lectura y decodificación por día es de aproximadamente 40 minutos en el clúster de Cloudera.
+
+### Estructuración y enriquecimiento de datos
+
+Esta etapa es quizá la más costosa a nivel computacional. Por ello, se han pensado meticulosamente las fases del pipeline de tal forma que se trate de hacer de la forma más eficiente posible. En concreto, hemos tratado de retrasar al máximo las operaciones de `join` para de esta forma evitar la explosión combinatoria de casos.
+
+- Separación del resultado de la etapa anterior en varios dataframes de acuerdo a la tipología de los mensajes: posiciones, identificadores de vuelo, velocidades y categorías de turbulencia.
+- Filtrado para quedarnos con las posiciones cercanas al aeropuerto en un radio de 5 kilómetros (se eliminan aproximadamente un 60% de los mensajes).
+- Combinación de los dataframes de posiciones e identificadores de vuelo.
+- Detección y asignación de aeronaves situadas en puntos de espera, así como la pista correspondiente.
+- Combinación del resultado con las categorías de turbulencia.  
+  → **dataframe A**
+- Eliminación de aquellos vuelos que no se les ha detectado en un punto de espera.
+- Selección de las filas con posiciones pertenecientes al intervalo desde que se detecta a la aeronave en un punto de espera hasta la primera vez que se le detecta en el aire y, por lo tanto, ha despegado.
+- Combinación del resultado con los mensajes de velocidades (por proximidad de timestamps de 1 segundo).
+- Filtrado para quedarnos solo con las aeronaves que en algún momento se paran en un punto de espera (velocidad cero).
+- Calculamos los tiempos de espera para todos los mensajes que están en algún punto de espera:
+  - Tiempo desde la primera vez que se identifica el vuelo.
+  - Tiempo que lleva situado en el punto de espera.
+  - Tiempo que hasta el despegue (variable objetivo).  
+  → **dataframe B**
+- Con A, creamos otro dataframe que indique cada 10 segundos qué pistas y puntos de espera están ocupados.  
+  → **dataframe C**
+- Con A, creamos otro dataframe que indique todos los despegues y aterrizajes por pista, incluyendo la categoría de turbulencia del avión.  
+  → **dataframe D**
+- Agrupamos D por minuto para conseguir tasa de despegues y de aterrizajes por minuto.  
+  → **dataframe E**
+- Combinamos B con C, D y E para obtener:
+  - Pistas y puntos de espera ocupados.
+  - Tiempo desde el último evento (aterrizaje / despegue) en esa pista.
+  - Categoría de turbulencia de esa aeronave.
+  - Tasas de aterrizaje y despegue en el último minuto.  
+
+> Es preciso indicar que los timestamps de los dataframes C y E se han redondeado hacia arriba, mientras que los del dataframe B se han redondeado hacia abajo, de esta forma evitamos *data leakage*.
+
+→ **dataframe F**
+
+- En F, extraemos la hora, día de la semana y si es festivo o no.
+- Extraemos la aerolínea (primeros tres dígitos del identificador de vuelo).
+- Renombramos variables y reorganizamos las columnas.
+- Combinamos con los datos meteorológicos.
+
+### Depuración y selección de variables
+
+Esta última fase del preprocesamiento tiene lugar tras la exploración de variables (ver siguiente sección), aplicando las conclusiones extraídas de la misma:
+
+- Limpiamos las variables `turbulence_category` y `last_event_turb_cat` eliminando lo que hay entre paréntesis (de cara a las gráficas).
+- Eliminamos aquellos *outliers* de la variable respuesta que consideramos que eran errores de medición / físicamente imposibles:
+  - Tiempos de espera inferiores a los 20 segundos: el *runway time occupancy* (ROT) es en promedio de 30 segundos, es imposible que aviones despeguen tan rápido.
+  - Tiempos de espera superiores a los 1.250 segundos: procedentes de aeronaves con ICAO nula ‘______’ o que consideramos que pasaron por el punto pero a continuación se cambiaron de posición.
+  - Se eliminaron 559 filas. 16 vuelos distintos. Un 0.36% del total.
+- Eliminamos variables por las siguientes razones:
+  - **Presencia de nulos**: `snow_depth (m)`
+  - **Ausencia de varianza**: `last_event`
+  - **Evitar colinealidad**:
+    - `lat`, `lon`, `apparent_temperature (°C)`, `rain (mm)`, `pressure_msl (hPa)`, `wind_speed_100m (km/h)`, `wind_gusts_10m (km/h)`, `soil_temperature_0_to_7cm (°C)`, `soil_temperature_7_to_28cm (°C)`, `soil_temperature_28_to_100cm (°C)`, `soil_moisture_7_to_28cm (m³/m³)`, `soil_moisture_28_to_100cm (m³/m³)`, `vapour_pressure_deficit (kPa)`
+  - **Innecesarias**: `event_timestamp`, `first_holding_time`, `first_airborne_time`, `first_on_ground_time`, `time`
+
+Las variables `timestamp`, `icao` y `callsign` las dejamos para poder mantener un registro de la procedencia de los datos.
+
+Hemos decidido no realizar ningún preprocesado adicional en esta fase. Cualquier transformación adicional a los datos será propia de cada uno de los modelos.
