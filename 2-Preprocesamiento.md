@@ -122,6 +122,10 @@ Esta última fase del preprocesamiento tiene lugar tras la exploración de varia
   - Tiempos de espera inferiores a los 20 segundos: el *runway time occupancy* (ROT) es en promedio de 30 segundos, es imposible que aviones despeguen tan rápido.
   - Tiempos de espera superiores a los 1.250 segundos: procedentes de aeronaves con ICAO nula ‘______’ o que consideramos que pasaron por el punto pero a continuación se cambiaron de posición.
   - Se eliminaron 559 filas. 16 vuelos distintos. Un 0.36% del total.
+
+<p align="center">
+  <img src="https://github.com/PD2-iberIA/despegues/blob/main/img/outliers.png" alt="img" style="max-width: 500px; max-height: 500px;">
+</p>
 - Eliminamos variables por las siguientes razones:
   - **Presencia de nulos**: `snow_depth (m)`
   - **Ausencia de varianza**: `last_event`
