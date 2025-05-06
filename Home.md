@@ -10,7 +10,7 @@ En esta wiki, encontrarás toda la documentación relacionada con desarrollo del
 - **[0. Objetivos](https://github.com/PD2-iberIA/despegues/wiki/0.-Objetivos)**: objetivos generales del proyecto y de cada una de las entregas.
 - **[1. Descarga y almacenamiento](https://github.com/PD2-iberIA/despegues/wiki/1.-Descarga-y-almacenamiento)**: datos sobre la descarga de los datos, la organización de los mismos y el método de almacenamiento.
 - **[2. Preprocesamiento](https://github.com/PD2-iberIA/despegues/wiki/2.-Preprocesamiento)**: descripción de la decodificación de los mensajes, la anatomía de los mismos, dificultades que nos hemos ido encontrando por el camino y como hemos calculado datos derivados (tiempos de espera).
-- **[3. Exploración de variables](https://github.com/PD2-iberIA/despegues/wiki/3.-Exploración de variables)**: inspección de distribuciones, detección de valores atípicos y la comprensión inicial del comportamiento de variables como el tiempo de espera, tipo de aeronave, condiciones meteorológicas y niveles de turbulencia.
+- **[3. Exploración de variables](https://github.com/PD2-iberIA/despegues/wiki/3.-Exploración-de-variables)**: inspección de distribuciones, detección de valores atípicos y la comprensión inicial del comportamiento de variables como el tiempo de espera, tipo de aeronave, condiciones meteorológicas y niveles de turbulencia.
 - **[4. Visualización](https://github.com/PD2-iberIA/despegues/wiki/3.-Visualización)**: gráficas sobre la distribución de los tiempos de espera y mapas para comprender mejor aspectos acerca de las dinámicas del aeropuerto y las aeronaves.
 
 ![Analisis Univariado](https://github.com/PD2-iberIA/despegues/blob/main/img/AnalisisUnivariado.png)
