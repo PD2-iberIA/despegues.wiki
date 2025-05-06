@@ -14,6 +14,7 @@ En esta wiki, encontrarás toda la documentación relacionada con desarrollo del
 
 ![Analisis Univariado](https://github.com/PD2-iberIA/despegues/blob/main/img/AnalisisUnivariado.png)
 ![CatTurbulence](https://github.com/PD2-iberIA/despegues/blob/main/img/CatTurbulence.png)
+(https://github.com/PD2-iberIA/despegues/blob/main/img/Comparacion.png)
 
 
 - **[4. Predicción de tiempos de espera](https://github.com/PD2-iberIA/despegues/wiki/5.-Predicción-de-tiempos-de-espera)**: descripción de la metodología de evaluación y análisis, entrenamiento de modelos y selección del modelo final.
