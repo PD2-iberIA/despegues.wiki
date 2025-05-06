@@ -13,6 +13,7 @@ En esta wiki, encontrarás toda la documentación relacionada con desarrollo del
 - **[3. Visualización](https://github.com/PD2-iberIA/despegues/wiki/3.-Visualización)**: gráficas sobre la distribución de los tiempos de espera y mapas para comprender mejor aspectos acerca de las dinámicas del aeropuerto y las aeronaves.
 
 ![Analisis Univariado](https://github.com/PD2-iberIA/despegues/blob/main/img/AnalisisUnivariado.png)
+![CatTurbulence](https://github.com/PD2-iberIA/despegues/blob/main/img/CatTurbulence.png)
 
 
 - **[4. Predicción de tiempos de espera](https://github.com/PD2-iberIA/despegues/wiki/5.-Predicción-de-tiempos-de-espera)**: descripción de la metodología de evaluación y análisis, entrenamiento de modelos y selección del modelo final.
