@@ -12,7 +12,8 @@ En esta wiki, encontrarás toda la documentación relacionada con desarrollo del
 - **[2. Preprocesamiento](https://github.com/PD2-iberIA/despegues/wiki/2.-Preprocesamiento)**: descripción de la decodificación de los mensajes, la anatomía de los mismos, dificultades que nos hemos ido encontrando por el camino y como hemos calculado datos derivados (tiempos de espera).
 - **[3. Visualización](https://github.com/PD2-iberIA/despegues/wiki/3.-Visualización)**: gráficas sobre la distribución de los tiempos de espera y mapas para comprender mejor aspectos acerca de las dinámicas del aeropuerto y las aeronaves.
 
-![Analisis Univariado](https://drive.google.com/uc?export=view&id=1HHwW0jufpHxV9HJxK1VVLz0LXa5utt7x)
+![Analisis Univariado](https://github.com/yushanyang09/despegues/raw/main/img/AnalisisUnivariado.png)
+
 
 - **[4. Predicción de tiempos de espera](https://github.com/PD2-iberIA/despegues/wiki/5.-Predicción-de-tiempos-de-espera)**: descripción de la metodología de evaluación y análisis, entrenamiento de modelos y selección del modelo final.
 - **[5. Modelos probabilistas](https://github.com/PD2-iberIA/despegues/wiki/5.-Modelos-probabilistas)**
